@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GitHub Lookup</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+<div class="container mt-5">
+    <h1 class="text-center mb-4">GitHub User Lookup</h1>
+
+    <div class="text-center mb-3">
+        <button onclick="toggleDarkMode()" class="btn btn-secondary">
+            🌙 Toggle Dark Mode
+        </button>
+    </div>
+
+    <form method="POST" class="d-flex justify-content-center mb-4" onsubmit="showSpinner()">
+        <input type="text" name="username" class="form-control w-50 me-2" placeholder="Enter username" required>
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+    </form>
+
+    {% if history %}
+    <div class="text-center mt-3">
+        <h5>Recent Searches</h5>
+        {% for name in history[:5] %}
+            <form method="POST" style="display:inline;">
+                <input type="hidden" name="username" value="{{ name }}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm m-1">
+                    {{ name }}
+                </button>
+            </form>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
+    <div id="loading" class="text-center mt-3" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Searching GitHub...</p>
+    </div>
+
+    <form method="POST" onsubmit="showSpinner()">
+    ...
+    </form>
+
+    {% if error %}
+    <div class="alert alert-danger text-center w-50 mx-auto">
+        {{ error }}
+    </div>
+    {% endif %}
+
+
+    {% if user %}
+    <div class="card mt-4 shadow-lg p-4">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center">
+                <img src="{{ user.avatar_url }}" 
+                     class="img-fluid rounded-circle mb-3" 
+                     width="150">
+            </div>
+            <div class="col-md-8">
+                <h3>{{ user.name or user.login }}</h3>
+                <p class="text-muted">@{{ user.login }}</p>
+                <p>{{ user.bio or "No bio available." }}</p>
+
+                <div class="row mt-3">
+                    <div class="col">
+                        <strong>Followers:</strong> {{ user.followers }}
+                    </div>
+                    <div class="col">
+                        <strong>Following:</strong> {{ user.following }}
+                    </div>
+                    <div class="col">
+                        <strong>Public Repos:</strong> {{ user.public_repos }}
+                    </div>
+                </div>
+
+                <a href="{{ user.html_url }}" target="_blank" class="btn btn-dark mt-3">
+                    View GitHub Profile
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+
+    {% if repos %}
+    <h3 class="mt-4">Top Repositories</h3>
+    <ul class="list-group">
+        {% for repo in repos[:5] %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="{{ repo.html_url }}" target="_blank">{{ repo.name }}</a>
+            <span class="badge bg-warning text-dark">
+                ⭐ {{ repo.stargazers_count }}
+            </span>
+
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if languages %}
+    <h3 class="mt-5">Language Breakdown</h3>
+    <canvas id="languageChart"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = {{ languages.keys() | list | tojson }};
+        const values = {{ languages.values() | list | tojson }};
+
+        const ctx = document.getElementById('languageChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Repositories by Language',
+                    data: values
+                }]
+            }
+        });
+    </script>
+    {% endif %}
+
+    <hr>
+    <p class="text-center text-muted">
+        Built with Flask, Bootstrap, Chart.js, and GitHub API
+    </p>
+
+</div>
+<script>
+function showSpinner() {
+    document.getElementById("loading").style.display = "block";
+}
+</script>
+<script>
+function toggleDarkMode() {
+    document.body.classList.toggle("bg-dark");
+    document.body.classList.toggle("text-white");
+}
+</script>
+
+</body>
+</html>
